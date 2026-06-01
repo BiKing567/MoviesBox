@@ -5,11 +5,10 @@ import AVFoundation
 struct PlayerView: View {
     let playUrl: PlayUrl
     @State private var player: AVPlayer?
-    @State private var playerViewController: AVPlayerViewController?
     
     var body: some View {
         VideoPlayerRepresentable(url: URL(string: playUrl.url))
-            .edgesIgnoringSafeArea(.all)
+            .frame(minWidth: 800, minHeight: 600)
             .onAppear {
                 if let url = URL(string: playUrl.url) {
                     player = AVPlayer(url: url)
@@ -18,21 +17,24 @@ struct PlayerView: View {
     }
 }
 
-struct VideoPlayerRepresentable: UIViewControllerRepresentable {
+struct VideoPlayerRepresentable: NSViewRepresentable {
     let url: URL?
     
-    func makeUIViewController(context: Context) -> AVPlayerViewController {
-        let playerVC = AVPlayerViewController()
+    func makeNSView(context: Context) -> AVPlayerView {
+        let playerView = AVPlayerView()
+        playerView.controlsStyle = .automatic
+        playerView.showsFullScreenToggleButton = true
+        
         if let url = url {
             let player = AVPlayer(url: url)
-            playerVC.player = player
+            playerView.player = player
             player.play()
         }
-        return playerVC
+        
+        return playerView
     }
     
-    func updateUIViewController(_ uiViewController: AVPlayerViewController, context: Context) {
-        
+    func updateNSView(_ nsView: AVPlayerView, context: Context) {
     }
 }
 
